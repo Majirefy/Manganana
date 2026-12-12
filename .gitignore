@@ -1,0 +1,16 @@
+.DS_Store
+mockups/
+build/
+build-target/
+target-libs/
+dist/
+cache/
+config/state.json
+manganana
+manganana.log
+*.log
+__pycache__/
+
+# Third-party manga samples used only for local screenshots/tests.
+assets/pages/
+assets/covers/
