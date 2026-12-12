@@ -1,5 +1,7 @@
 # Manganana
 
+**中文** · [English](README.en.md)
+
 > 给 **BananaOS / Anbernic RG DS Plus** 的双屏像素漫画阅读器。
 > 原生 C++17 + SDL2 + GLES2，右屏触控，左屏预览；右页在前，左页在后，按日漫 RTL 顺序阅读。
 
@@ -222,3 +224,7 @@ docs/                     架构、触摸、数据层、真机报告
 代码以 **MIT** 发布，见 [`LICENSE`](LICENSE)。字体、拼音词典、stb/json/curl 等第三方组件许可见 [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)。
 
 Manganana 是非官方客户端，与任何漫画站点无隶属关系。书源内容、封面、漫画页面版权归原作者/站点所有；`assets/pages`、`assets/covers` 只是本地开发截图/测试样张，**不提交公开仓库、也不进入 Store 包**。请自行确认所在地区对相关站点的访问与使用条款。软件按“现状”提供，不提供担保。
+
+---
+
+[English README](README.en.md)
