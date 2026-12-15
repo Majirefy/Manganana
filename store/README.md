@@ -44,7 +44,7 @@ It contains:
 Manganana.sh                 # optional manual Ports entry
 Manganana/
   bin/manganana              # aarch64 executable
-  launch.sh                  # cd into the app dir, restore panel power, run
+  launch.sh                  # cd into the app dir, restore panel power, start --banana-egl
   VERSION
   assets/                    # fonts, pinyin dictionary, icons, sample pages
   config/                    # settings/history, kept across updates

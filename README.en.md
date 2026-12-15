@@ -265,6 +265,10 @@ These are the problems that actually cost the most debugging time. The full list
 15. **Auto-sleep does nothing**: the kernel/firmware rejects the app's `/sys/power/state` writes, so
     it was removed. Don't bring it back as a “power saving” feature without verifying it on the
     handheld.
+16. **Launch flags**: starting the bare `bin/manganana` selects the desktop single-window SDL path
+    (one screen, keyboard/mouse only), which looks frozen on the home screen with a black bottom
+    panel on the RG DS Plus. `launch.sh` must run `--banana-egl` with `SDL_VIDEODRIVER=dummy`
+    (falling back to `--banana-drm`) to drive both panels and the evdev pad/touch input.
 
 ## Documentation
 

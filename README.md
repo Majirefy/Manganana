@@ -206,6 +206,7 @@ docs/                     架构、触摸、数据层、真机报告
 13. **版本单源**：不要在 UI 里手写 `0.1.0`；页脚、设置页、`--version`、Store zip、tag 全部从 `VERSION`/生成头文件来。
 14. **面板供电**：部分固件在交给 Store app 前把面板置于低功耗；`launch.sh` 需要恢复 `/run/banana/panel-off` 指向的 `bl_power`，否则黑屏。
 15. **自动休眠无效**：内核/固件不接受应用写 `/sys/power/state`，已移除；不要把它作为“省电”功能重新加回来，除非先在真机验证。
+16. **启动参数**：裸启 `bin/manganana` 会走桌面单窗口 SDL 路径（单屏、只认键鼠），在 RG DS Plus 上表现为卡在首页且下屏黑屏；`launch.sh` 必须带 `SDL_VIDEODRIVER=dummy` 执行 `--banana-egl`（失败再回退 `--banana-drm`），才会驱动双屏和 evdev 手柄/触摸。
 
 ## 文档
 
