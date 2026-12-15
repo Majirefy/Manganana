@@ -47,10 +47,10 @@ Manganana/
 ### 手动 Ports
 
 ```sh
-unzip Manganana-1.0.0-aarch64.zip -d /storage/roms/ports/
+unzip Manganana-1.0.1-aarch64.zip -d /storage/roms/ports/
 ```
 
-然后在 Ports 菜单运行 `Manganana.sh`。启动器会 `cd` 到应用目录、恢复面板供电、创建 `cache/` 与 `config/`，并把日志写到 `manganana.log`。
+然后在 Ports 菜单运行 `Manganana.sh`。启动器会 `cd` 到应用目录、恢复面板供电、创建 `cache/` 与 `config/`，并用 `SDL_VIDEODRIVER=dummy` 启动双屏路径 `--banana-egl`（失败时回退 `--banana-drm`），把日志写到 `manganana.log`。不要直接裸启 `bin/manganana`，那样会进入桌面单窗口路径，在 RG DS Plus 上表现为卡在首页且下屏黑屏。
 
 ## 操作
 
@@ -134,10 +134,10 @@ OPENSSL_CFLAGS=-I/path/to/openssl/include \
 `VERSION` 是唯一版本源，格式 `MAJOR.MINOR.PATCH`：
 
 ```sh
-cat VERSION                 # 1.0.0
-./scripts/version-bump.sh patch   # 1.0.1，并生成头文件
+cat VERSION                 # 1.0.1
+./scripts/version-bump.sh patch   # 1.0.2，并生成头文件
 ./scripts/gen-version.sh          # 只重新生成 build/generated/manganana_version.hpp
-./manganana --version             # Manganana 1.0.0
+./manganana --version             # Manganana 1.0.1
 ```
 
 `src/ui/screens.cpp` 的设置页和全局页脚、`src/main.cpp --version` 都读生成头文件，不再手写版本号。
@@ -146,7 +146,7 @@ cat VERSION                 # 1.0.0
 
 ```sh
 MANGANANA_BIN=/path/to/manganana-aarch64 ./store/package.sh
-./store/validate.sh dist/Manganana-1.0.0-aarch64.zip
+./store/validate.sh dist/Manganana-1.0.1-aarch64.zip
 ```
 
 `store/package.sh` 会生成 `dist/Manganana-<version>-aarch64.zip`，并排除仅供本地开发截图的第三方漫画样张（`assets/pages`、`assets/covers`）。发布时：打 tag `v<version>`，上传同名 zip，合并 `store/catalog-entry.json`。

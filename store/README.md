@@ -1,7 +1,7 @@
 # Manganana — BananaOS Store package
 
 This directory contains the Store submission metadata and release tooling for
-**Manganana 1.0.0**. The app is a native dual-screen manga reader for BananaOS on
+**Manganana 1.0.1**. The app is a native dual-screen manga reader for BananaOS on
 the Anbernic RG DS Plus.
 
 ## Versioning
@@ -59,7 +59,7 @@ The Store extracts only `Manganana/` and creates its own tile entry;
 ```sh
 # aarch64 binary (see ../README.md for the target build)
 MANGANANA_BIN=/path/to/manganana-aarch64 ./store/package.sh
-./store/validate.sh dist/Manganana-1.0.0-aarch64.zip
+./store/validate.sh dist/Manganana-1.0.1-aarch64.zip
 ```
 
 `package.sh` writes `dist/Manganana-<version>-aarch64.zip`. Upload that file to

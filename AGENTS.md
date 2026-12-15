@@ -58,10 +58,10 @@ Important:
 ## 3. Versioning and release
 
 `VERSION` is the single source of truth: `MAJOR.MINOR.PATCH`, currently
-`1.0.0`.
+`1.0.1`.
 
 ```sh
-./scripts/version-bump.sh patch   # 1.0.1
+./scripts/version-bump.sh patch   # 1.0.2
 ./scripts/gen-version.sh
 ./manganana --version             # Manganana 1.0.1
 ```

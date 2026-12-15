@@ -3,7 +3,7 @@
 All notable changes to Manganana are documented here. Versions follow
 [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [1.0.1] - 2026-12-15
 
 ### Fixed
 
@@ -12,6 +12,16 @@ All notable changes to Manganana are documented here. Versions follow
   `SDL_VIDEODRIVER=dummy` instead of the bare binary. Launching the bare binary
   entered the desktop SDL-window path, which froze on the RG DS Plus and left
   the bottom panel black.
+
+### Documentation
+
+- Added the bilingual README: Chinese is the default and the English edition is
+  available at `README.en.md`.
+- Added the `manganana-dev` onboarding skill with build, memory-budget and
+  release notes.
+- Documented the launcher contract (`--banana-egl` with
+  `SDL_VIDEODRIVER=dummy`, fallback to `--banana-drm`) in both README editions,
+  `AGENTS.md` and `store/README.md`.
 
 ## [1.0.0] - 2026-12-12
 

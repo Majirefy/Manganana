@@ -63,11 +63,14 @@ release DRM master first. Running the binary directly over SSH usually cannot ta
 ### Manual Ports
 
 ```sh
-unzip Manganana-1.0.0-aarch64.zip -d /storage/roms/ports/
+unzip Manganana-1.0.1-aarch64.zip -d /storage/roms/ports/
 ```
 
 Then start `Manganana.sh` from the Ports menu. The launcher `cd`s into the app directory, restores
-panel power, creates `cache/` and `config/`, and writes `manganana.log`.
+panel power, creates `cache/` and `config/`, and starts the dual-panel path with
+`SDL_VIDEODRIVER=dummy` (`--banana-egl`, falling back to `--banana-drm`). It writes `manganana.log`.
+Do not run bare `bin/manganana` by hand: that enters the single-window desktop path, which freezes
+on the home screen and leaves the bottom panel black on the RG DS Plus.
 
 ## Controls
 
@@ -158,10 +161,10 @@ work. The default Zig target is `aarch64-linux-gnu.2.41`; override it with `TARG
 `VERSION` is the single source of truth, in `MAJOR.MINOR.PATCH` form:
 
 ```sh
-cat VERSION                 # 1.0.0
-./scripts/version-bump.sh patch   # 1.0.1, and regenerate the header
+cat VERSION                 # 1.0.1
+./scripts/version-bump.sh patch   # 1.0.2, and regenerate the header
 ./scripts/gen-version.sh          # regenerate build/generated/manganana_version.hpp
-./manganana --version             # Manganana 1.0.0
+./manganana --version             # Manganana 1.0.1
 ```
 
 The Settings screen, the global footer in `src/ui/screens.cpp`, and `src/main.cpp --version` all
@@ -171,7 +174,7 @@ read the generated header; never hard-code a version.
 
 ```sh
 MANGANANA_BIN=/path/to/manganana-aarch64 ./store/package.sh
-./store/validate.sh dist/Manganana-1.0.0-aarch64.zip
+./store/validate.sh dist/Manganana-1.0.1-aarch64.zip
 ```
 
 `store/package.sh` writes `dist/Manganana-<version>-aarch64.zip` and excludes the local-only
