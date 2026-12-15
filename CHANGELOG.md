@@ -3,6 +3,16 @@
 All notable changes to Manganana are documented here. Versions follow
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Fixed
+
+- Store/Ports launcher now starts the dual-panel presenter
+  (`--banana-egl`, falling back to `--banana-drm`) with
+  `SDL_VIDEODRIVER=dummy` instead of the bare binary. Launching the bare binary
+  entered the desktop SDL-window path, which froze on the RG DS Plus and left
+  the bottom panel black.
+
 ## [1.0.0] - 2026-12-12
 
 First Store-ready release for BananaOS / Anbernic RG DS Plus.

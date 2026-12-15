@@ -17,7 +17,10 @@ dual-panel presenter, `AppState`, a source adapter, or the Store package.
   implement it; do not leave a button that does nothing. Auto-sleep was removed
   for this reason.
 - **Store launch.** The app must be started from Store/Ports so `banana-ui`
-  releases DRM master. `launch.sh` restores panel power and `cd`s into the app.
+  releases DRM master. `launch.sh` restores panel power, `cd`s into the app and
+  runs `--banana-egl` (fallback `--banana-drm`) with `SDL_VIDEODRIVER=dummy`;
+  the bare binary is the single-screen desktop path and leaves the bottom panel
+  black on the handheld.
 
 ## 2. Build and test
 
