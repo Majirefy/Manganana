@@ -7,6 +7,8 @@ bool EglStackPresenter::init() { return false; }
 bool EglStackPresenter::present(const void*, int, int) { return false; }
 bool EglStackPresenter::makeCurrent() { return false; }
 bool EglStackPresenter::presentTexture(unsigned int, int, int) { return false; }
+int EglStackPresenter::panelWidth() const { return 0; }
+int EglStackPresenter::panelHeight() const { return 0; }
 }
 #else
 #include "platform/egl_stack_presenter.hpp"
@@ -38,6 +40,8 @@ struct EglStackPresenter::Impl {
  bool flip(Panel& q,uint32_t fb){ if(q.first){drm_mode_crtc sc{};sc.crtc_id=q.crtc;sc.fb_id=fb;sc.set_connectors_ptr=(uint64_t)(uintptr_t)&q.conn;sc.count_connectors=1;drm_mode_crtc cur{};cur.crtc_id=q.crtc;if(xio(fd,DRM_IOCTL_MODE_GETCRTC,&cur)<0||!cur.mode_valid)return false;sc.mode=cur.mode;sc.mode_valid=1;if(xio(fd,DRM_IOCTL_MODE_SETCRTC,&sc)<0){std::perror("setcrtc");return false;}q.first=false;return true;}drm_mode_crtc_page_flip pf{};pf.crtc_id=q.crtc;pf.fb_id=fb;pf.flags=DRM_MODE_PAGE_FLIP_EVENT;if(xio(fd,DRM_IOCTL_MODE_PAGE_FLIP,&pf)<0){std::perror("pageflip");return false;}struct pollfd pfd{fd,POLLIN,0}; if(poll(&pfd,1,100)>0){char b[256];read(fd,b,sizeof b);}return true;}
 };
 EglStackPresenter::EglStackPresenter():impl_(new Impl) {}
+int EglStackPresenter::panelWidth() const { return impl_ ? (int)impl_->p[0].w : 0; }
+int EglStackPresenter::panelHeight() const { return impl_ ? (int)impl_->p[0].h : 0; }
 bool EglStackPresenter::makeCurrent(){ if(!impl_||impl_->dpy==EGL_NO_DISPLAY)return false; return eglMakeCurrent(impl_->dpy,impl_->p[0].es,impl_->p[0].es,impl_->ctx); }
 bool EglStackPresenter::presentTexture(unsigned int tex,int w,int h){
  if(!impl_||!tex||w!=1536||h!=1024)return false; Impl& s=*impl_; if(!s.progRgba){const char* vs="attribute vec2 a; attribute vec2 t; varying vec2 v; void main(){v=t;gl_Position=vec4(a,0,1);}";const char* fs="precision mediump float; varying vec2 v; uniform sampler2D s; void main(){gl_FragColor=vec4(texture2D(s,v).rgb,1.0);}";GLuint v=shader(GL_VERTEX_SHADER,vs),f=shader(GL_FRAGMENT_SHADER,fs);if(!v||!f)return false;s.progRgba=glCreateProgram();glAttachShader(s.progRgba,v);glAttachShader(s.progRgba,f);glLinkProgram(s.progRgba);glDeleteShader(v);glDeleteShader(f);GLint ok;glGetProgramiv(s.progRgba,GL_LINK_STATUS,&ok);if(!ok)return false;s.pos2=glGetAttribLocation(s.progRgba,"a");s.uv2=glGetAttribLocation(s.progRgba,"t");s.us2=glGetUniformLocation(s.progRgba,"s");}

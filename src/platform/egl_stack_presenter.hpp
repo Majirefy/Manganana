@@ -11,6 +11,9 @@ class EglStackPresenter {
   bool present(const void* rgba, int w, int h);
   bool makeCurrent();
   bool presentTexture(unsigned int tex, int w, int h);
+  // Detected physical panel mode (DSI-2 top panel; 0 before init()).
+  [[nodiscard]] int panelWidth() const;
+  [[nodiscard]] int panelHeight() const;
  private:
   struct Impl;
   Impl* impl_ = nullptr;

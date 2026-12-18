@@ -66,10 +66,9 @@ bool DrmStackPresenter::findPanels() {
     if (!dst || dst->conn) continue;
     dst->conn = conns[i]; dst->crtc = e.crtc_id;
     dst->w = cr.mode.hdisplay; dst->h = cr.mode.vdisplay;
-    if (dst->w != 1024 || dst->h != 768) {
-      std::fprintf(stderr, "drm: DSI-%u mode %ux%u != 1024x768\n",
-                   c.connector_type_id, dst->w, dst->h);
-    }
+    if (dst->w == 0 || dst->h == 0) continue;
+    std::fprintf(stderr, "drm: DSI-%u mode %ux%u crtc=%u\n",
+                 c.connector_type_id, dst->w, dst->h, dst->crtc);
     ++found;
   }
   return found == 2;
@@ -140,16 +139,34 @@ bool DrmStackPresenter::init() {
   return true;
 }
 bool DrmStackPresenter::present(const void* pixels, int pitch, int w, int h) {
-  if (fd_ < 0 || !pixels || w != 1024 || h != 1536) return false;
+  // w x h is the logical stacked canvas (top half + bottom half). Each panel
+  // shows one logical half scaled to its detected physical mode: 1:1 on RG DS
+  // Plus (1024x768) and 5/8 downscale on RG DS (640x480).
+  if (fd_ < 0 || !pixels || w <= 0 || h <= 0 || (h % 2) != 0) return false;
+  const int logical_half = h / 2;
   auto blit = [&](Panel& p, int y0) {
     int back = p.front ^ 1;
-    int rows = static_cast<int>(p.h);
-    if (y0 + rows > h) rows = h - y0;
-    for (int y = 0; y < rows; ++y) {
-      const uint8_t* src = static_cast<const uint8_t*>(pixels) +
-                           static_cast<size_t>(y0 + y) * pitch;
-      std::memcpy(p.buf[back].map + static_cast<size_t>(y) * p.buf[back].pitch,
-                  src, static_cast<size_t>(p.w) * 4);
+    uint8_t* dst = p.buf[back].map;
+    const uint8_t* base = static_cast<const uint8_t*>(pixels);
+    if (static_cast<int>(p.w) == w && static_cast<int>(p.h) == logical_half) {
+      for (int y = 0; y < static_cast<int>(p.h); ++y) {
+        std::memcpy(dst + static_cast<size_t>(y) * p.buf[back].pitch,
+                    base + static_cast<size_t>(y0 + y) * pitch,
+                    static_cast<size_t>(p.w) * 4);
+      }
+      return;
+    }
+    for (int y = 0; y < static_cast<int>(p.h); ++y) {
+      int sy = y0 + static_cast<int>(static_cast<long long>(y) * logical_half /
+                                     static_cast<long long>(p.h));
+      const uint8_t* srow = base + static_cast<size_t>(sy) * pitch;
+      uint8_t* drow = dst + static_cast<size_t>(y) * p.buf[back].pitch;
+      for (int x = 0; x < static_cast<int>(p.w); ++x) {
+        int sx = static_cast<int>(static_cast<long long>(x) * w /
+                                  static_cast<long long>(p.w));
+        std::memcpy(drow + static_cast<size_t>(x) * 4,
+                    srow + static_cast<size_t>(sx) * 4, 4);
+      }
     }
   };
   int back = top_.front ^ 1;
@@ -157,7 +174,7 @@ bool DrmStackPresenter::present(const void* pixels, int pitch, int w, int h) {
   if (!flip(top_, top_.buf[back].fb, false)) return false;
   top_.front = back;
   back = bottom_.front ^ 1;
-  blit(bottom_, static_cast<int>(top_.h));
+  blit(bottom_, logical_half);
   if (!flip(bottom_, bottom_.buf[back].fb, false)) return false;
   bottom_.front = back;
   waitFlip();

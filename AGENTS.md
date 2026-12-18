@@ -5,8 +5,10 @@ dual-panel presenter, `AppState`, a source adapter, or the Store package.
 
 ## 1. Product invariants
 
-- **BananaOS / Anbernic RG DS Plus only.** Two physical 1024×768 panels, one
-  logical 1536×1024 canvas (two 768×1024 pages).
+- **BananaOS / Anbernic RG DS Plus and RG DS.** RG DS Plus has two 1024×768
+  panels, RG DS two 640×480 panels; the logical canvas stays 1536×1024 (two
+  768×1024 pages). Read the panel mode from DRM/KMS and scale the output (RG DS
+  640×480 is a 5/8 downscale); map touch raw ABS ranges into logical 1024×768.
 - **Right page is the only touch surface.** Left page must never be hit-tested.
   Touch coordinates are mapped into the right page coordinate space.
 - **RTL spread.** Right screen shows the earlier page, left the later page.

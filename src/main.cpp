@@ -10,6 +10,7 @@
 #ifdef __linux__
 #include <fcntl.h>
 #include <linux/input.h>
+#include <sys/ioctl.h>
 #include <unistd.h>
 #endif
 #include <string>
@@ -557,6 +558,8 @@ int interactive_banana_drm(bool use_egl) {
       std::fprintf(stderr, "EGL presenter init failed\n");
       return 2;
     }
+    std::fprintf(stderr, "display: panel %dx%d (EGL/GBM), logical 1024x768\n",
+                 egl.panelWidth(), egl.panelHeight());
     try {
       auto c = std::make_unique<manganana::ui::GlesCanvas>(egl, "assets");
       gles_canvas = c.get();
@@ -578,6 +581,8 @@ int interactive_banana_drm(bool use_egl) {
       SDL_DestroyRenderer(renderer); SDL_FreeSurface(surface);
       return 2;
     }
+    std::fprintf(stderr, "display: panel %dx%d (DRM), logical 1024x768\n",
+                 drm.panelWidth(), drm.panelHeight());
     canvas = std::make_unique<manganana::ui::Canvas>(renderer, "assets");
   }
   manganana::App app("assets");
@@ -598,6 +603,26 @@ int interactive_banana_drm(bool use_egl) {
 #ifdef __linux__
   int touch_fd = open("/dev/input/event1", O_RDONLY | O_NONBLOCK);
   int pad_fd = open("/dev/input/event6", O_RDONLY | O_NONBLOCK);
+  // Touch digitizers report their own raw range (Goodix on RG DS Plus is
+  // 0..1023 / 0..767; RG DS is 0..639 / 0..479). Map the raw range into the
+  // fixed logical panel space (1024x768) so all UI hit boxes stay unchanged.
+  int touch_min_x = 0, touch_max_x = 1023, touch_min_y = 0, touch_max_y = 767;
+  if (touch_fd >= 0) {
+    input_absinfo ax {}, ay {};
+    if (ioctl(touch_fd, EVIOCGABS(ABS_MT_POSITION_X), &ax) == 0 &&
+        ioctl(touch_fd, EVIOCGABS(ABS_MT_POSITION_Y), &ay) == 0 &&
+        ax.maximum > ax.minimum && ay.maximum > ay.minimum) {
+      touch_min_x = ax.minimum; touch_max_x = ax.maximum;
+      touch_min_y = ay.minimum; touch_max_y = ay.maximum;
+    }
+    std::fprintf(stderr, "touch: raw x=%d..%d y=%d..%d -> logical 1024x768\n",
+                 touch_min_x, touch_max_x, touch_min_y, touch_max_y);
+  }
+  auto mapAxis = [](int v, int lo, int hi, int out_max) {
+    if (hi <= lo) return 0;
+    int r = (v - lo) * (out_max + 1) / (hi - lo);
+    return r < 0 ? 0 : (r > out_max ? out_max : r);
+  };
   input_absinfo pad_abs_x{}, pad_abs_y{};
   if (pad_fd >= 0) {
     ioctl(pad_fd, EVIOCGABS(ABS_X), &pad_abs_x);
@@ -634,10 +659,10 @@ int interactive_banana_drm(bool use_egl) {
       touch_moved = false;
       while (read(touch_fd, &ev, sizeof(ev)) == static_cast<ssize_t>(sizeof(ev))) {
         if (ev.type == EV_ABS && ev.code == ABS_MT_POSITION_X) {
-          touch_x = ev.value;
+          touch_x = mapAxis(ev.value, touch_min_x, touch_max_x, 1023);
           if (touch_down) touch_moved = true;
         } else if (ev.type == EV_ABS && ev.code == ABS_MT_POSITION_Y) {
-          touch_y = ev.value;
+          touch_y = mapAxis(ev.value, touch_min_y, touch_max_y, 767);
           if (touch_down) touch_moved = true;
         } else if (ev.type == EV_ABS && ev.code == ABS_MT_TRACKING_ID) {
           if (ev.value >= 0) {
@@ -998,7 +1023,24 @@ int interactive_target(bool banana) {
   int touch_fd = -1;
   int touch_x = 0, touch_y = 0;
   bool touch_down = false;
-  if (banana) touch_fd = open("/dev/input/event1", O_RDONLY | O_NONBLOCK);
+  int touch_min_x = 0, touch_max_x = 1023, touch_min_y = 0, touch_max_y = 767;
+  if (banana) {
+    touch_fd = open("/dev/input/event1", O_RDONLY | O_NONBLOCK);
+    if (touch_fd >= 0) {
+      input_absinfo ax {}, ay {};
+      if (ioctl(touch_fd, EVIOCGABS(ABS_MT_POSITION_X), &ax) == 0 &&
+          ioctl(touch_fd, EVIOCGABS(ABS_MT_POSITION_Y), &ay) == 0 &&
+          ax.maximum > ax.minimum && ay.maximum > ay.minimum) {
+        touch_min_x = ax.minimum; touch_max_x = ax.maximum;
+        touch_min_y = ay.minimum; touch_max_y = ay.maximum;
+      }
+    }
+  }
+  auto mapAxis = [](int v, int lo, int hi, int out_max) {
+    if (hi <= lo) return 0;
+    int r = (v - lo) * (out_max + 1) / (hi - lo);
+    return r < 0 ? 0 : (r > out_max ? out_max : r);
+  };
 #endif
   {
     manganana::ui::Canvas canvas(renderer, "assets");
@@ -1062,8 +1104,10 @@ int interactive_target(bool banana) {
       if (touch_fd >= 0) {
         struct input_event ev {};
         while (read(touch_fd, &ev, sizeof(ev)) == static_cast<ssize_t>(sizeof(ev))) {
-          if (ev.type == EV_ABS && ev.code == ABS_MT_POSITION_X) touch_x = ev.value;
-          else if (ev.type == EV_ABS && ev.code == ABS_MT_POSITION_Y) touch_y = ev.value;
+          if (ev.type == EV_ABS && ev.code == ABS_MT_POSITION_X)
+            touch_x = mapAxis(ev.value, touch_min_x, touch_max_x, 1023);
+          else if (ev.type == EV_ABS && ev.code == ABS_MT_POSITION_Y)
+            touch_y = mapAxis(ev.value, touch_min_y, touch_max_y, 767);
           else if (ev.type == EV_ABS && ev.code == ABS_MT_TRACKING_ID) {
             if (ev.value >= 0) {
               touch_down = true;

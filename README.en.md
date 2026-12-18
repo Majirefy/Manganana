@@ -2,7 +2,7 @@
 
 [中文](README.md) · **English**
 
-> A dual-screen pixel manga reader for **BananaOS / Anbernic RG DS Plus**.
+> A dual-screen pixel manga reader for **BananaOS / Anbernic RG DS Plus / RG DS**.
 > Native C++17 + SDL2 + GLES2. The right screen is the touch UI; the left screen previews the
 > spread. Right page first, left page second, following Japanese manga RTL order.
 
@@ -16,7 +16,9 @@
 
 - **Dual-screen spreads**: the left panel previews the spread; the right panel shows the current
   page and handles every touch. Logical canvas 1536×1024, two 768×1024 pages, rotated onto two
-  1024×768 panels on the handheld.
+  1024×768 panels on RG DS Plus or scaled 5/8 onto the 640×480 RG DS panels. Panel
+  resolution is read from DRM/KMS; raw digitizer coordinates are mapped into the logical
+  1024×768 space.
 - **RTL reading**: the right screen is the earlier page and the left screen the later page.
   Progress, page labels and seeking use the rightmost visible page.
 - **Library home**: continue reading, a real hot list (6 titles per page, previous/next), an

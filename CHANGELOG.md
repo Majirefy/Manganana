@@ -3,6 +3,18 @@
 All notable changes to Manganana are documented here. Versions follow
 [Semantic Versioning](https://semver.org/).
 
+## [1.0.2] - 2026-12-18
+
+### Added
+
+- RG DS (dual 640×480 panels) support alongside RG DS Plus (dual 1024×768).
+  The UI keeps its 1024×768 logical panel layout; both presenters read the real
+  panel mode from DRM/KMS and scale automatically (EGL/GBM through the panel
+  viewport, software DRM fallback through a 5/8 nearest-neighbour downscale).
+  Touch input maps the digitizer's raw ABS range into logical 1024×768 instead
+  of assuming 0..1023 / 0..767, and startup logs the detected panel mode and
+  touch range (`display: panel WxH ... logical 1024x768`).
+
 ## [1.0.1] - 2026-12-15
 
 ### Fixed
