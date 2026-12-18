@@ -6,10 +6,10 @@
   "developer": "Majirefy",
   "genre": "Media",
   "players": "1",
-  "releasedate": "20261212T203000",
+  "releasedate": "20261218T130000",
   "accent": "#F2C51B",
   "summary": "A dual-screen manga reader with real sources, pinyin search and offline chapters.",
-  "description": "Manganana is a native dual-screen manga reader for BananaOS on the Anbernic RG DS Plus. The left panel previews the current spread; the right panel is the touch UI for browsing, searching and reading. Pages are shown as a right-to-left spread: the right screen holds the first page and the left screen the second. Home has continue-reading, a real source-powered hot list with paging, recent history and reading statistics. Search supports four sources, pinyin IME input, lazy paged results and direct detail jumps. The reader has a slide/cover/zoom page animation, dual-screen HUD, chapter transitions, a chapter selector, scrollable page thumbnails, pinch/stick zoom, and a bookmark list. Chapters can be cached locally for offline reading; the cache manager shows disk use and lets you delete chapters or clear the cache. Brightness, prefetch depth and the four sources are configurable. The app uses the network only for source APIs and cover/page downloads; reading history, configuration and cached pages stay in the app folder. Source availability depends on the upstream sites and your network.",
+  "description": "Manganana is a native dual-screen manga reader for BananaOS on the Anbernic RG DS Plus and RG DS (its 1024×768 logical layout is scaled to the detected RG DS 640×480 panels). The left panel previews the current spread; the right panel is the touch UI for browsing, searching and reading. Pages are shown as a right-to-left spread: the right screen holds the first page and the left screen the second. Home has continue-reading, a real source-powered hot list with paging, recent history and reading statistics. Search supports four sources, pinyin IME input, lazy paged results and direct detail jumps. The reader has a slide/cover/zoom page animation, dual-screen HUD, chapter transitions, a chapter selector, scrollable page thumbnails, pinch/stick zoom, and a bookmark list. Chapters can be cached locally for offline reading; the cache manager shows disk use and lets you delete chapters or clear the cache. Brightness, prefetch depth and the four sources are configurable. The app uses the network only for source APIs and cover/page downloads; reading history, configuration and cached pages stay in the app folder. Source availability depends on the upstream sites and your network.",
   "icon": "apps/manganana/icon.png",
   "screenshots": [
     "apps/manganana/screen-home.png",
@@ -17,7 +17,8 @@
     "apps/manganana/screen-search.png"
   ],
   "devices": [
-    "rgds-plus"
+    "rgds-plus",
+    "rgds"
   ],
   "release": {
     "github": "Majirefy/Manganana",

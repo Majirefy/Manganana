@@ -4,8 +4,10 @@
 
 namespace manganana::platform {
 
-// Minimal dual-panel DRM/KMS presenter for RG DS Plus (Linux only).
-// It accepts the rotated 1024x1536 stacked canvas and flips two dumb buffers.
+// Minimal dual-panel DRM/KMS presenter for RG DS Plus (1024x768 panels) and
+// RG DS (640x480 panels). It accepts the rotated logical canvas (1024x1536 on
+// RG DS Plus, i.e. 2 x logical 1024x768) and flips two dumb buffers, scaling
+// each logical half to the detected panel mode when the mode is smaller.
 // This is the bring-up path; an EGL/GBM texture presenter can replace present().
 class DrmStackPresenter {
  public:
@@ -18,6 +20,9 @@ class DrmStackPresenter {
   bool ok() const { return fd_ >= 0; }
   bool present(const void* pixels, int pitch, int w, int h);
   [[nodiscard]] int fd() const { return fd_; }
+  // Detected physical panel mode (read from DRM/KMS; 0 before init()).
+  [[nodiscard]] int panelWidth() const { return static_cast<int>(top_.w); }
+  [[nodiscard]] int panelHeight() const { return static_cast<int>(top_.h); }
 
  private:
   struct Panel {

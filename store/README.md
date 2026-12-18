@@ -1,8 +1,8 @@
 # Manganana — BananaOS Store package
 
 This directory contains the Store submission metadata and release tooling for
-**Manganana 1.0.1**. The app is a native dual-screen manga reader for BananaOS on
-the Anbernic RG DS Plus.
+**Manganana 1.0.2**. The app is a native dual-screen manga reader for BananaOS on
+the Anbernic RG DS Plus and RG DS.
 
 ## Versioning
 
@@ -25,7 +25,7 @@ pattern.
 |---|---|
 | App id | `manganana` |
 | Tile name | `Manganana` |
-| Device | `rgds-plus` |
+| Devices | `rgds-plus`, `rgds` |
 | Icon | `store/apps/manganana/icon.png` (32×32) |
 | Screenshots | `store/apps/manganana/screen-*.png` (320×240) |
 | Catalog entry | `store/catalog-entry.json` (merge into the upstream catalog) |
